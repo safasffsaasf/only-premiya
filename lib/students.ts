@@ -1,3 +1,4 @@
+
 export const studentClasses = [
   '1А', '1Б', '1В', '1Г',
   '2А', '2Б', '2В', '2Г',
@@ -11,3 +12,19 @@ export const studentClasses = [
   '10А', '10Б',
   '11А', '11Б',
 ];
+
+export function normalizeClassLabel(value: unknown): string {
+  return String(value ?? '')
+    .normalize('NFKC')
+    .trim()
+    .toLocaleUpperCase('ru-RU')
+    .replace(/\s+/g, '');
+}
+
+export function normalizeStudentValue(value: unknown): string {
+  return String(value ?? '')
+    .normalize('NFKC')
+    .trim()
+    .replace(/\s+/g, ' ')
+    .toLocaleLowerCase('ru-RU');
+}
