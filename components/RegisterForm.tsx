@@ -14,28 +14,30 @@ export default function RegisterForm() {
   const [done, setDone] = useState(false);
   const [personalCode, setPersonalCode] = useState('');
 
-  async function submit(e: React.FormEvent) {
+  async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError('');
     setLoading(true);
 
     try {
-      const res = await fetch('/api/register', {
+      const response = await fetch('/api/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ lastName, firstName, classLabel })
       });
 
-      const data = await res.json();
+      const data = await response.json();
 
-      if (!res.ok) {
+      if (!response.ok) {
         throw new Error(data.message || 'Не удалось зарегистрироваться.');
       }
 
       setPersonalCode(data.code || '');
       setDone(true);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Ошибка регистрации.');
+      setError(
+        err instanceof Error ? err.message : 'Ошибка регистрации.'
+      );
     } finally {
       setLoading(false);
     }
@@ -45,20 +47,25 @@ export default function RegisterForm() {
     return (
       <div className="panel glow rounded-2xl p-8 text-center">
         <div className="text-5xl mb-4">✦</div>
+
         <h2 className="gold-text serif text-3xl font-bold">
           РЕГИСТРАЦИЯ ПРОШЛА УСПЕШНО!
         </h2>
 
         <p className="muted mt-3">
-          Сохрани свой персональный код. Он понадобится для повторного входа.
+          Сохрани персональный код. Он понадобится для повторного входа.
         </p>
 
         {personalCode && (
           <div className="mt-6 rounded-xl border border-[#d4af37] p-4">
-            <p className="text-xs muted mb-2">ТВОЙ ПЕРСОНАЛЬНЫЙ КОД</p>
+            <p className="text-xs muted mb-2">
+              ТВОЙ ПЕРСОНАЛЬНЫЙ КОД
+            </p>
+
             <p className="text-lg font-bold tracking-widest break-all">
               {personalCode}
             </p>
+
             <button
               type="button"
               className="btn-gold rounded-xl px-5 py-3 mt-4"
@@ -85,9 +92,13 @@ export default function RegisterForm() {
       className="panel rounded-2xl p-6 md:p-8 space-y-5"
     >
       <div>
-        <label className="block text-sm text-[#d4af37] mb-2" htmlFor="last-name">
+        <label
+          className="block text-sm text-[#d4af37] mb-2"
+          htmlFor="last-name"
+        >
           ФАМИЛИЯ
         </label>
+
         <input
           id="last-name"
           className="input"
@@ -102,9 +113,13 @@ export default function RegisterForm() {
       </div>
 
       <div>
-        <label className="block text-sm text-[#d4af37] mb-2" htmlFor="first-name">
+        <label
+          className="block text-sm text-[#d4af37] mb-2"
+          htmlFor="first-name"
+        >
           ИМЯ
         </label>
+
         <input
           id="first-name"
           className="input"
@@ -119,9 +134,13 @@ export default function RegisterForm() {
       </div>
 
       <div>
-        <label className="block text-sm text-[#d4af37] mb-2" htmlFor="class-label">
+        <label
+          className="block text-sm text-[#d4af37] mb-2"
+          htmlFor="class-label"
+        >
           КЛАСС
         </label>
+
         <select
           id="class-label"
           className="input"
@@ -130,6 +149,7 @@ export default function RegisterForm() {
           required
         >
           <option value="">Выбери класс</option>
+
           {studentClasses.map(className => (
             <option key={className} value={className}>
               {className}
@@ -139,7 +159,8 @@ export default function RegisterForm() {
       </div>
 
       <p className="text-xs muted">
-        Выбери свой класс и введи фамилию и имя точно так, как они указаны в школьном списке.
+        Введи фамилию и имя точно так, как они указаны в школьном списке.
+        Зарегистрироваться можно только один раз.
       </p>
 
       {error && (
@@ -149,6 +170,7 @@ export default function RegisterForm() {
       )}
 
       <button
+        type="submit"
         disabled={loading}
         className="btn-gold w-full rounded-xl py-4 disabled:opacity-50"
       >
